@@ -1,0 +1,56 @@
+# Il presente docker-compose.yml è stato creato per un progetto Laravel 10 con React come frontend.
+# Il file definisce i servizi necessari per eseguire l'applicazione, inclusi Nginx, Laravel, MySQL e phpMyAdmin.
+# Assicurati di avere Docker e Docker Compose installati sul tuo sistema prima di eseguire questo file.
+# Per avviare i servizi, posizionati nella directory contenente questo file e esegui il comando:
+# docker-compose up -d
+# NOTA: Assigurati di avere le cartelle 'backend' e 'frontend_static' con i rispettivi codici sorgente.
+version: "3.8"
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: my_workout_nginx
+    restart: always
+    ports:
+      - 80:80
+      # - 443:443
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+      # Montiamo la build di React
+      - ./frontend_static/build:/var/www/react
+      # Mount di laravel
+      - ./backend:/var/www
+  backend:
+    image: images/laravel:10
+    container_name: my_workout_app
+    build:
+      context: ./docker
+      dockerfile: Dockerfile.laravel.10
+    restart: always
+    working_dir: /var/www
+    volumes:
+      - ./backend:/var/www
+    depends_on:
+      - db
+  db:
+    image: beercan1989/arm-mysql:latest
+    container_name: my_workout_db
+    restart: always
+    environment:
+      - MYSQL_USER=dbuser
+      - MYSQL_DATABASE=db_laravel_6
+      - MYSQL_PASSWORD=dbuserpass
+      - MYSQL_ROOT_PASSWORD=dbrootpassword
+    volumes:
+      - myWorkout-db:/var/lib/mysql
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    ports:
+      - 9999:80
+    environment:
+      - PMA_ARBITRARY=1
+    depends_on:
+      - db
+volumes:
+  myWorkout-db:
+    driver: local
