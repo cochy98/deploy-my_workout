@@ -4,6 +4,8 @@
 # Per avviare i servizi, posizionati nella directory contenente questo file e esegui il comando:
 # docker-compose up -d
 # NOTA: Assigurati di avere le cartelle 'backend' e 'frontend_static' con i rispettivi codici sorgente.
+# ? Verione valida per deploy su AWS EC2 con database su RDS
+
 version: "3.8"
 services:
   nginx:
@@ -12,7 +14,6 @@ services:
     restart: always
     ports:
       - 80:80
-      # - 443:443
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
       # Montiamo la build di React
@@ -29,28 +30,5 @@ services:
     working_dir: /var/www
     volumes:
       - ./backend:/var/www
-    depends_on:
-      - db
-  db:
-    image: beercan1989/arm-mysql:latest
-    container_name: my_workout_db
-    restart: always
-    environment:
-      - MYSQL_USER=dbuser
-      - MYSQL_DATABASE=db_laravel_6
-      - MYSQL_PASSWORD=dbuserpass
-      - MYSQL_ROOT_PASSWORD=dbrootpassword
-    volumes:
-      - myWorkout-db:/var/lib/mysql
-  phpmyadmin:
-    image: phpmyadmin
-    restart: always
-    ports:
-      - 9999:80
-    environment:
-      - PMA_ARBITRARY=1
-    depends_on:
-      - db
-volumes:
-  myWorkout-db:
-    driver: local
+    # depends_on:
+      # - db
